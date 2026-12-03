@@ -1,4 +1,5 @@
 import click
+import io
 import textrank
 
 
@@ -17,7 +18,7 @@ def initialize():
 @click.argument('filename')
 def extract_summary(filename):
     """Print summary text to stdout."""
-    with open(filename) as f:
+    with io.open(filename, encoding='utf-8') as f:
         summary = textrank.extract_sentences(f.read())
         print(summary)
 
@@ -26,6 +27,6 @@ def extract_summary(filename):
 @click.argument('filename')
 def extract_phrases(filename):
     """Print key-phrases to stdout."""
-    with open(filename) as f:
+    with io.open(filename, encoding='utf-8') as f:
         phrases = textrank.extract_key_phrases(f.read())
         print(phrases)
