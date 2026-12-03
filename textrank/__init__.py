@@ -70,7 +70,9 @@ def build_graph(nodes):
 
 
 def extract_key_phrases(text):
-    """Return a set of key phrases.
+    """Return unique key phrases, highest-ranked constituent word first.
+
+    Phrases with the same best-ranked word keep their order of appearance.
 
     :param text: A string.
     """
@@ -107,7 +109,9 @@ def extract_key_phrases(text):
     # take keyphrases with multiple words into consideration as done in the
     # paper - if two words are adjacent in the text and are selected as
     # keywords, join them together
-    modified_key_phrases = set([])
+    word_rank = {word: rank for rank, word in enumerate(keyphrases)}
+    modified_key_phrases = {}
+    first_seen = []
 
     i = 0
     while i < len(textlist):
@@ -121,11 +125,12 @@ def extract_key_phrases(text):
 
             phrase = ' '.join(phrase_ws)
             if phrase not in modified_key_phrases:
-                modified_key_phrases.add(phrase)
+                modified_key_phrases[phrase] = min(word_rank[word] for word in phrase_ws)
+                first_seen.append(phrase)
         else:
             i += 1
 
-    return modified_key_phrases
+    return sorted(first_seen, key=modified_key_phrases.get)
 
 
 def extract_sentences(text, summary_length=100, clean_sentences=False, language='english'):
